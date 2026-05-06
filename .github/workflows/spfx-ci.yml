@@ -1,0 +1,32 @@
+name: SPFx CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - run: |
+          npm install -g gulp
+          npm install
+
+      - run: npm run clean
+      - run: npm run build
+
+      - run: |
+          gulp bundle --ship
+          gulp package-solution --ship
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: sharepoint/solution
